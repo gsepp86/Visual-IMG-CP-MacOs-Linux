@@ -55,12 +55,44 @@ jobs:
           path: |
             dist/*.zip
             dist/*.tar.gz
+            dist/*.dmg
+            dist/*.deb
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Risolvi le dipendenze
+        run: cargo generate-lockfile
+      - name: Test
+        run: cargo test --locked
+      - name: Compila
+        run: cargo build --release --locked
+      - name: Installa NSIS
+        run: choco install nsis -y --no-progress
+      - name: Crea installer e versione portatile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & "C:\Program Files (x86)\NSIS\makensis.exe" "/DAPP_VERSION=$version" installer\setup.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis non riuscito" }
+          Copy-Item target\release\visualizzatore-immagini-cp.exe "dist\Visualizzatore-Immagini-CP-$version-Windows-x64-portable.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64
+          path: dist/*.exe
           if-no-files-found: error
 
   release:
     name: Pubblica su GitHub Releases
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: desktop
+    needs: [desktop, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -70,16 +102,17 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Crea release con i pacchetti verificati
+      - name: Crea o aggiorna la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml)
           tag="v$version"
+          (cd dist && sha256sum ./* > SHA256SUMS.txt)
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "La release $tag esiste già; per pubblicarne un'altra, aumenta la versione in Cargo.toml."
-            exit 0
+            gh release upload "$tag" dist/* --clobber
+            gh release edit "$tag" --notes-file packaging/release-notes.md
+          else
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Visualizzatore Immagini CP $tag" --notes-file packaging/release-notes.md
           fi
-          (cd dist && sha256sum ./*.zip ./*.tar.gz > SHA256SUMS.txt)
-          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Visualizzatore Immagini CP $tag" --notes-file packaging/release-notes.md

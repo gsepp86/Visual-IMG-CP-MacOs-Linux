@@ -1,7 +1,11 @@
 Primo porting desktop di Visualizzatore Immagini CP per macOS e Linux, basato sulla versione Windows 3.5.0.
 
-- macOS (da 11): pacchetti separati per Apple Silicon e Intel. La firma è ad hoc, senza notarizzazione Apple.
-- Linux: pacchetti x86_64 e ARM64 per desktop X11/Wayland con glibc 2.35 o successiva; altre distribuzioni/architetture possono compilare dai sorgenti se dispongono delle dipendenze.
-- La finestra di stampa mantiene anteprima, N-in-1, copie, poster, ritaglio, regolazioni ed esportazione PDF. Per stampare fisicamente, aggiungere una coda di stampa al sistema (CUPS).
+## Installer
 
-Vedi il [README](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux#readme) per l'installazione e i requisiti. Per Windows, usa il [repository originale](https://github.com/gsepp86/VISUAL-IMMAGINI-CP/releases).
+- **Windows 10/11 (x64):** `Visualizzatore-Immagini-CP-…-Windows-x64-Setup.exe` installa il programma con collegamenti, associazioni file e la voce "Stampa con" in Esplora risorse. `…-Windows-x64-portable.exe` non richiede installazione. I file non sono firmati: SmartScreen può mostrare un avviso.
+- **macOS (Apple Silicon e Intel):** apri il `.dmg` corrispondente e trascina l'app in Applicazioni. Non è notarizzata: al primo avvio usa tasto destro → Apri, oppure Impostazioni di Sistema → Privacy e sicurezza → Apri comunque.
+- **Linux, Debian e Ubuntu (amd64 e arm64):** `sudo apt install ./visualizzatore-immagini-cp_<versione>_<arch>.deb`. Per le altre distribuzioni usa il `.tar.gz`.
+
+`SHA256SUMS.txt` contiene le impronte di controllo di ogni file.
+
+Vedi il [README](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux#readme) per i requisiti. Per la versione Windows originale, vedi il [repository originale](https://github.com/gsepp86/VISUAL-IMMAGINI-CP/releases).

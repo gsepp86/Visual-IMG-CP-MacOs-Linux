@@ -6,8 +6,9 @@ Lettore di immagini open source di Peppe CP. Questo porting riprende l’interfa
 
 ## Installazione
 
-- **macOS:** scegli lo ZIP *Apple-Silicon* per Mac con chip Apple, o *Intel* per un Mac Intel. Estrai lo ZIP, trascina l’app in Applicazioni e aprila. La build ha come minimo dichiarato macOS 11; non è notarizzata. Se macOS la blocca, verifica provenienza e checksum prima di usare **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
-- **Linux:** scegli `x86_64` o `arm64` (`uname -m` restituisce `aarch64` per ARM64). Estrai il `.tar.gz` ed esegui `./visualizzatore-immagini-cp` nella cartella estratta. I binari usano glibc 2.35 o successiva. Servono una sessione X11 o Wayland, OpenGL/EGL (per esempio Mesa), libxkbcommon, libcups e, per le finestre di apertura e salvataggio, `xdg-desktop-portal` con il backend del desktop. CUPS non deve essere in esecuzione per visualizzare immagini o esportare in PDF. Alpine/musl, sistemi più vecchi e altre architetture non sono coperti dai binari: la compilazione da sorgente è possibile dove Rust, CUPS 2 e le dipendenze grafiche sono supportati, ma non è verificata per ogni distribuzione.
+- **Windows 10/11:** esegui il `…-Setup.exe` (oppure il `…-portable.exe`, che non richiede installazione).
+- **macOS:** scegli il `.dmg` *Apple-Silicon* per Mac con chip Apple, o *Intel* per un Mac Intel. Apri il `.dmg` e trascina l’app in Applicazioni (con lo ZIP, estrai e fai lo stesso). La build ha come minimo dichiarato macOS 11; non è notarizzata. Se macOS la blocca, verifica provenienza e checksum prima di usare **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
+- **Linux:** su Debian e Ubuntu installa il `.deb` con `sudo apt install ./visualizzatore-immagini-cp_<versione>_<arch>.deb`. Altrimenti scegli `x86_64` o `arm64` (`uname -m` restituisce `aarch64` per ARM64). Estrai il `.tar.gz` ed esegui `./visualizzatore-immagini-cp` nella cartella estratta. I binari usano glibc 2.35 o successiva. Servono una sessione X11 o Wayland, OpenGL/EGL (per esempio Mesa), libxkbcommon, libcups e, per le finestre di apertura e salvataggio, `xdg-desktop-portal` con il backend del desktop. CUPS non deve essere in esecuzione per visualizzare immagini o esportare in PDF. Alpine/musl, sistemi più vecchi e altre architetture non sono coperti dai binari: la compilazione da sorgente è possibile dove Rust, CUPS 2 e le dipendenze grafiche sono supportati, ma non è verificata per ogni distribuzione.
 
 Su Debian/Ubuntu, per esempio, `cups` e `cups-client` configurano il servizio e forniscono gli strumenti di stampa; `system-config-printer` è facoltativo. Su Fedora e Arch usa i pacchetti equivalenti del sistema. L’archivio include un file `.desktop` e un’icona: per aggiungere il programma al menu, installa il binario in `~/.local/bin` (nel `PATH`), il desktop entry in `~/.local/share/applications` e l’icona in `~/.local/share/icons/hicolor/512x512/apps` (usa la dimensione reale dell’icona o la cartella `scalable` solo per SVG). Anche da terminale puoi aprire la finestra di stampa con `visualizzatore-immagini-cp --print foto1.jpg foto2.png`.
 
@@ -28,6 +29,6 @@ cargo test
 cargo build --release
 ```
 
-Il binario è in `target/release/visualizzatore-immagini-cp`. GitHub Actions compila e testa su macOS Intel e Apple Silicon, e su Ubuntu x86_64 e ARM64. Dopo il successo della matrice, pubblica i quattro archivi e `SHA256SUMS.txt` in GitHub Releases, una volta per versione di `Cargo.toml`.
+Il binario è in `target/release/visualizzatore-immagini-cp`. GitHub Actions compila e testa su macOS Intel e Apple Silicon, su Ubuntu x86_64 e ARM64 e su Windows x64. Dopo il successo di tutte le build, aggiorna la release della versione in `Cargo.toml` su GitHub Releases con archivi, installer e `SHA256SUMS.txt`. Per l’installer Windows serve NSIS, come in `installer/setup.nsi`.
 
 [Licenza MIT](LICENSE).

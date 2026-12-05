@@ -25,6 +25,11 @@ if [[ $platform == macOS ]]; then
     codesign --force --sign - "$app"
     codesign --verify --strict "$app"
     ditto -c -k --sequesterRsrc --keepParent "$app" "dist/Visualizzatore-Immagini-CP-$version-$platform-$arch.zip"
+    staging=$(mktemp -d)
+    cp -R "$app" "$staging/"
+    ln -s /Applications "$staging/Applications"
+    hdiutil create -volname "Visualizzatore Immagini CP" -srcfolder "$staging" -ov -format UDZO "dist/Visualizzatore-Immagini-CP-$version-$platform-$arch.dmg"
+    rm -rf "$staging"
 else
     name="Visualizzatore-Immagini-CP-$version-$platform-$arch"
     dir="dist/$name"
@@ -34,4 +39,26 @@ else
     cp assets/icon.png "$dir/visualizzatore-immagini-cp.png"
     cp packaging/it.peppecp.VisualizzatoreImmaginiCP.desktop "$dir/"
     tar -czf "dist/$name.tar.gz" -C dist "$name"
+
+    # pacchetto Debian/Ubuntu (dpkg-deb è presente sui runner Ubuntu)
+    deb_arch=$([[ $arch == x86_64 ]] && echo amd64 || echo arm64)
+    root="dist/deb/visualizzatore-immagini-cp_${version}_${deb_arch}"
+    mkdir -p "$root/DEBIAN" "$root/usr/bin" "$root/usr/share/applications" \
+        "$root/usr/share/icons/hicolor/512x512/apps" "$root/usr/share/doc/visualizzatore-immagini-cp"
+    install -m755 "$binary" "$root/usr/bin/visualizzatore-immagini-cp"
+    install -m644 packaging/it.peppecp.VisualizzatoreImmaginiCP.desktop "$root/usr/share/applications/"
+    install -m644 assets/icon.png "$root/usr/share/icons/hicolor/512x512/apps/visualizzatore-immagini-cp.png"
+    install -m644 LICENSE "$root/usr/share/doc/visualizzatore-immagini-cp/copyright"
+    cat > "$root/DEBIAN/control" <<EOF
+Package: visualizzatore-immagini-cp
+Version: $version
+Section: graphics
+Priority: optional
+Architecture: $deb_arch
+Maintainer: Peppe CP <https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux>
+Depends: libc6 (>= 2.35), libcups2 (>= 2.4), libegl1, libgl1, libwayland-client0, libxkbcommon0
+Description: Visualizzatore immagini con stampa e PDF
+ Lettore di immagini open source con anteprima e finestra di stampa.
+EOF
+    dpkg-deb --root-owner-group --build "$root" "dist/visualizzatore-immagini-cp_${version}_${deb_arch}.deb"
 fi
