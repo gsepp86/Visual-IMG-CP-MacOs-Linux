@@ -1,0 +1,85 @@
+name: Build and release desktop
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.platform }} ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, platform: Linux, arch: x86_64 }
+          - { runner: ubuntu-22.04-arm, platform: Linux, arch: arm64 }
+          - { runner: macos-15-intel, platform: macOS, arch: Intel }
+          - { runner: macos-15, platform: macOS, arch: Apple-Silicon }
+    runs-on: ${{ matrix.runner }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dipendenze Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcups2-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev desktop-file-utils
+      - name: Risolvi le dipendenze
+        run: cargo generate-lockfile
+      - name: Test
+        run: cargo test --locked
+      - name: Compila
+        run: cargo build --release --locked
+      - name: Verifica integrazione Linux
+        if: runner.os == 'Linux'
+        run: desktop-file-validate packaging/it.peppecp.VisualizzatoreImmaginiCP.desktop
+      - name: Crea pacchetto
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml)
+          bash packaging/package.sh '${{ matrix.platform }}' '${{ matrix.arch }}' "$version"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Pubblica su GitHub Releases
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Crea release con i pacchetti verificati
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml)
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La release $tag esiste già; per pubblicarne un'altra, aumenta la versione in Cargo.toml."
+            exit 0
+          fi
+          (cd dist && sha256sum ./*.zip ./*.tar.gz > SHA256SUMS.txt)
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Visualizzatore Immagini CP $tag" --notes-file packaging/release-notes.md

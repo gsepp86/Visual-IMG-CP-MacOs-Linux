@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Visualizzatore Immagini CP
+Comment=Visualizza e stampa immagini
+Comment[en]=View and print images
+Exec=visualizzatore-immagini-cp %F
+Icon=visualizzatore-immagini-cp
+Terminal=false
+Categories=Graphics;Viewer;
+MimeType=image/jpeg;image/png;image/gif;image/bmp;image/tiff;image/webp;image/svg+xml;image/jxl;image/heic;image/avif;
+Actions=Print;
+
+[Desktop Action Print]
+Name=Stampa immagini
+Name[en]=Print images
+Exec=visualizzatore-immagini-cp --print %F
