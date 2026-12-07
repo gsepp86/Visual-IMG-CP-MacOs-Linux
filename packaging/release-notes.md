@@ -1,3 +1,7 @@
+## Novità
+
+- Finestra di stampa: **fronte retro**, con rilegatura sul lato lungo (verticale) o sul lato corto (orizzontale). La stampante deve supportarlo; il PDF salvato resta a un lato solo.
+
 Primo porting desktop di Visualizzatore Immagini CP per macOS e Linux, basato sulla versione Windows 3.5.0.
 
 ## Installer

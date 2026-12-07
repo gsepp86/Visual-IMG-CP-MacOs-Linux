@@ -153,6 +153,13 @@ pub fn t(it: &'static str) -> &'static str {
         "Automatico (miglior verso)" => "Automatic (best direction)",
         "Verticale" => "Portrait",
         "Orizzontale" => "Landscape",
+        "Fronte retro" => "Two-sided",
+        "No (solo fronte)" => "Off (front only)",
+        "Lato lungo (verticale)" => "Long edge (portrait)",
+        "Lato corto (orizzontale)" => "Short edge (landscape)",
+        "Serve una stampante con fronte retro; il PDF non ne tiene conto" => {
+            "Needs a printer with two-sided printing; the PDF ignores it"
+        }
         "Colori di stampa" => "Print colors",
         "Automatico" => "Automatic",
         "Colori" => "Color",

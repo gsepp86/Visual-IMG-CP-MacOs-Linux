@@ -26,6 +26,15 @@ pub enum ColorMode {
     Gray,
 }
 
+/// Fronte retro: un lato solo, oppure entrambi i lati con rilegatura sul lato lungo
+/// (verticale) o sul lato corto (orizzontale) del foglio.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Duplex {
+    Off,
+    LongEdge,
+    ShortEdge,
+}
+
 /// (file, rotazione in quarti di giro orari, ritaglio normalizzato [x0, y0, x1, y1] se presente)
 pub type Item = (PathBuf, u8, Option<[f32; 4]>);
 
@@ -52,6 +61,8 @@ pub struct Job {
     pub copies: u32,
     /// colori, bianco e nero (scala di grigi) o automatico
     pub color_mode: ColorMode,
+    /// fronte retro: vale per la stampa su carta (il PDF non ne tiene conto)
+    pub duplex: Duplex,
     /// Area stampabile (mm), prima dell'orientamento.
     pub page_mm: (f32, f32),
     /// Foglio fisico e bordi non stampabili (CUPS).
@@ -207,7 +218,7 @@ fn run_inner(job: &Job, cancel: &AtomicBool, tx: &Sender<Msg>, notify: &dyn Fn()
     if !write_pdf(job, temp.reopen().map_err(pdf_error)?, true, cancel, tx, notify)? || cancel.load(Ordering::Relaxed) {
         return Ok(false);
     }
-    crate::cups_print::submit(&job.printer, temp.path(), job.color_mode)
+    crate::cups_print::submit(&job.printer, temp.path(), job.color_mode, job.duplex)
         .map_err(|e| crate::i18n::fill(crate::i18n::t("Invio alla stampante non riuscito: {}"), &[e]))?;
     Ok(true)
 }
@@ -383,7 +394,7 @@ fn run_inner(job: &Job, cancel: &AtomicBool, tx: &Sender<Msg>, notify: &dyn Fn()
         ColorMode::Gray => Some(false),
         ColorMode::Auto => None,
     };
-    let dc = PrinterDc::open_with(&job.printer, forced, driver_color)?;
+    let dc = PrinterDc::open_with(&job.printer, forced, driver_color, job.duplex)?;
     let (pw, ph) = dc.page_px();
     let (dpi_x, _dpi_y) = dc.dpi();
     if pw <= 0 || ph <= 0 || dpi_x <= 0 {

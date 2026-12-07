@@ -174,6 +174,8 @@ struct PrintUi {
     invert: bool,
     /// colori, bianco e nero (scala di grigi) o automatico
     color_mode: print::ColorMode,
+    /// fronte retro: un lato solo, rilegatura sul lato lungo o sul lato corto
+    duplex: print::Duplex,
     /// numero di copie da stampare
     copies: u32,
     /// valori con cui sono state preparate le anteprime
@@ -252,6 +254,7 @@ impl PrintUi {
             temperature: 0.0,
             invert: false,
             color_mode: print::ColorMode::Auto,
+            duplex: print::Duplex::Off,
             tone_applied: None,
             repeat: 1,
             custom_cm: (10.0, 15.0),
@@ -2093,6 +2096,7 @@ impl App {
             invert: self.print.invert,
             copies,
             color_mode: self.print.color_mode,
+            duplex: self.print.duplex,
             page_mm: self.print.page_mm,
             paper: self.print.paper,
             image_place: if self.print.manual_place && !self.print.poster && self.print.per_page == 1 && self.print.repeat <= 1 {
@@ -2370,6 +2374,14 @@ fn print_contents_ui(
                         ui.selectable_value(&mut p.orientation, print::Orientation::Auto, i18n::t("Automatico"));
                         ui.selectable_value(&mut p.orientation, print::Orientation::Portrait, i18n::t("Verticale"));
                         ui.selectable_value(&mut p.orientation, print::Orientation::Landscape, i18n::t("Orizzontale"));
+                    });
+                    ui.add_space(4.0);
+                    ui.label(egui::RichText::new(i18n::t("Fronte retro")).strong())
+                        .on_hover_text(i18n::t("Serve una stampante con fronte retro; il PDF non ne tiene conto"));
+                    ui.horizontal_wrapped(|ui| {
+                        ui.selectable_value(&mut p.duplex, print::Duplex::Off, i18n::t("No (solo fronte)"));
+                        ui.selectable_value(&mut p.duplex, print::Duplex::LongEdge, i18n::t("Lato lungo (verticale)"));
+                        ui.selectable_value(&mut p.duplex, print::Duplex::ShortEdge, i18n::t("Lato corto (orizzontale)"));
                     });
                 });
 
@@ -2970,6 +2982,11 @@ fn print_prefs(p: &PrintUi) -> Vec<(&'static str, String)> {
         print::ColorMode::Color => "colori",
         print::ColorMode::Gray => "bianconero",
     };
+    let fronte_retro = match p.duplex {
+        print::Duplex::Off => "no",
+        print::Duplex::LongEdge => "lungo",
+        print::Duplex::ShortEdge => "corto",
+    };
     vec![
         ("stampa.perpagina", p.per_page.to_string()),
         ("stampa.ripeti", p.repeat.to_string()),
@@ -2988,6 +3005,7 @@ fn print_prefs(p: &PrintUi) -> Vec<(&'static str, String)> {
         ("stampa.inverti", if p.invert { "1" } else { "0" }.to_string()),
         ("stampa.colori", colori.to_string()),
         ("stampa.rotazione", p.img_turn.to_string()),
+        ("stampa.fronteretro", fronte_retro.to_string()),
     ]
 }
 
@@ -3082,6 +3100,11 @@ fn load_print_prefs(p: &mut PrintUi) {
     if let Some(v) = setting(&map, "stampa.rotazione").and_then(|v| v.parse::<u8>().ok()) {
         p.img_turn = v % 4;
     }
+    p.duplex = match setting(&map, "stampa.fronteretro") {
+        Some("lungo") => print::Duplex::LongEdge,
+        Some("corto") => print::Duplex::ShortEdge,
+        _ => print::Duplex::Off,
+    };
     p.margin_locked = true;
     p.saved_prefs = print_prefs_key(p);
 }

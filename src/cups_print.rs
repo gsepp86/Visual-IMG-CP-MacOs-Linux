@@ -5,7 +5,7 @@ use std::path::Path;
 use std::ptr::{null, null_mut};
 
 use crate::i18n::{fill, t};
-use crate::print::{ColorMode, Paper};
+use crate::print::{ColorMode, Duplex, Paper};
 
 #[repr(C)]
 struct OptionC {
@@ -149,13 +149,14 @@ fn decode_color(raw: *const c_char) -> Option<ColorMode> {
     }
 }
 
-pub fn submit(name: &str, file: &Path, color: ColorMode) -> Result<(), String> {
+pub fn submit(name: &str, file: &Path, color: ColorMode, duplex: Duplex) -> Result<(), String> {
     let dest = named(name)?;
     let queue = unsafe { &*dest.1 };
     let path = CString::new(file.as_os_str().as_bytes()).map_err(|e| e.to_string())?;
-    let options = job_options(color);
+    let options = job_options(color, duplex);
     // Solo impostazioni valide per il lavoro, non gli attributi di stato restituiti insieme alla coda.
-    let mut data: Vec<OptionC> = [c"media", c"media-source", c"media-type", c"PageSize", c"InputSlot", c"MediaType", c"sides", c"print-quality", c"printer-resolution"]
+    // "sides" è escluso: lo decide la scelta del fronte retro, non la coda.
+    let mut data: Vec<OptionC> = [c"media", c"media-source", c"media-type", c"PageSize", c"InputSlot", c"MediaType", c"print-quality", c"printer-resolution"]
         .into_iter().filter_map(|key| {
             let value = option(queue, key);
             (!value.is_null()).then_some(OptionC { name: key.as_ptr(), value })
@@ -165,7 +166,7 @@ pub fn submit(name: &str, file: &Path, color: ColorMode) -> Result<(), String> {
     if id > 0 { Ok(()) } else { Err(last_error()) }
 }
 
-fn job_options(color: ColorMode) -> [(&'static CStr, &'static CStr); 7] {
+fn job_options(color: ColorMode, duplex: Duplex) -> [(&'static CStr, &'static CStr); 8] {
     [
         (c"print-scaling", c"none"),
         (c"number-up", c"1"),
@@ -177,6 +178,11 @@ fn job_options(color: ColorMode) -> [(&'static CStr, &'static CStr); 7] {
             ColorMode::Auto => c"auto",
             ColorMode::Color => c"color",
             ColorMode::Gray => c"monochrome",
+        }),
+        (c"sides", match duplex {
+            Duplex::Off => c"one-sided",
+            Duplex::LongEdge => c"two-sided-long-edge",
+            Duplex::ShortEdge => c"two-sided-short-edge",
         }),
     ]
 }
@@ -200,11 +206,27 @@ mod tests {
 
     #[test]
     fn cups_does_not_reapply_the_viewers_layout() {
-        let opts = job_options(ColorMode::Gray);
-        for opt in [(c"copies", c"1"), (c"number-up", c"1"), (c"print-scaling", c"none"), (c"print-color-mode", c"monochrome")] {
+        let opts = job_options(ColorMode::Gray, Duplex::Off);
+        for opt in [
+            (c"copies", c"1"),
+            (c"number-up", c"1"),
+            (c"print-scaling", c"none"),
+            (c"print-color-mode", c"monochrome"),
+            (c"sides", c"one-sided"),
+        ] {
             assert!(opts.contains(&opt));
         }
         assert_eq!(decode_color(c"Gray".as_ptr()), Some(ColorMode::Gray));
         assert_eq!(decode_color(c"RGB".as_ptr()), Some(ColorMode::Color));
+    }
+
+    #[test]
+    fn duplex_maps_to_cups_sides() {
+        let sides = |d: Duplex| {
+            job_options(ColorMode::Auto, d).into_iter().find(|(k, _)| *k == c"sides").map(|(_, v)| v)
+        };
+        assert_eq!(sides(Duplex::Off), Some(c"one-sided"));
+        assert_eq!(sides(Duplex::LongEdge), Some(c"two-sided-long-edge"));
+        assert_eq!(sides(Duplex::ShortEdge), Some(c"two-sided-short-edge"));
     }
 }

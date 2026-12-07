@@ -4,6 +4,8 @@
 use std::ffi::c_void;
 use std::ptr::null;
 
+use crate::print::Duplex;
+
 const HORZRES: i32 = 8;
 const VERTRES: i32 = 10;
 const LOGPIXELSX: i32 = 88;
@@ -18,16 +20,21 @@ const DIB_RGB_COLORS: u32 = 0;
 const SRCCOPY: u32 = 0x00CC_0020;
 const DM_ORIENTATION: u32 = 0x0000_0001;
 const DM_COLOR_FIELD: u32 = 0x0000_0800;
+const DM_DUPLEX_FIELD: u32 = 0x0000_1000;
 const DM_IN_BUFFER: u32 = 8;
 const DM_OUT_BUFFER: u32 = 2;
 const DMORIENT_PORTRAIT: i16 = 1;
 const DMORIENT_LANDSCAPE: i16 = 2;
 const DMCOLOR_MONOCHROME: i16 = 1;
 const DMCOLOR_COLOR: i16 = 2;
+const DMDUP_SIMPLEX: i16 = 1;
+const DMDUP_VERTICAL: i16 = 2;
+const DMDUP_HORIZONTAL: i16 = 3;
 // posizione dei campi nella struttura DEVMODEW di Windows
 const DM_FIELDS_OFFSET: usize = 72;
 const DM_ORIENTATION_OFFSET: usize = 76;
 const DM_COLOR_OFFSET: usize = 92;
+const DM_DUPLEX_OFFSET: usize = 94;
 
 #[repr(C)]
 struct DocInfoW {
@@ -329,12 +336,9 @@ impl PrinterDc {
     }
 
     /// Apre la stampante imponendo al driver le preferenze scelte:
-    /// verso della carta (Some(true) = orizzontale) e colore (Some(true) = colori).
-    /// None lascia la preferenza predefinita del driver.
-    pub fn open_with(printer: &str, landscape: Option<bool>, color: Option<bool>) -> Result<Self, String> {
-        if landscape.is_none() && color.is_none() {
-            return Self::open(printer);
-        }
+    /// verso della carta (Some(true) = orizzontale), colore (Some(true) = colori)
+    /// e fronte retro. None lascia la preferenza predefinita del driver.
+    pub fn open_with(printer: &str, landscape: Option<bool>, color: Option<bool>, duplex: Duplex) -> Result<Self, String> {
         let name = wide(printer);
         let driver = wide("WINSPOOL");
         unsafe {
@@ -353,6 +357,14 @@ impl PrinterDc {
                         *(dm.add(DM_FIELDS_OFFSET) as *mut u32) |= DM_COLOR_FIELD;
                         *(dm.add(DM_COLOR_OFFSET) as *mut i16) = mode;
                     }
+                    // la rilegatura sul lato lungo è la "verticale", sul lato corto l'"orizzontale"
+                    let dup: i16 = match duplex {
+                        Duplex::Off => DMDUP_SIMPLEX,
+                        Duplex::LongEdge => DMDUP_VERTICAL,
+                        Duplex::ShortEdge => DMDUP_HORIZONTAL,
+                    };
+                    *(dm.add(DM_FIELDS_OFFSET) as *mut u32) |= DM_DUPLEX_FIELD;
+                    *(dm.add(DM_DUPLEX_OFFSET) as *mut i16) = dup;
                     if DocumentPropertiesW(0, name.as_ptr(), name.as_ptr(), dm, dm, DM_IN_BUFFER | DM_OUT_BUFFER) == 1 {
                         let hdc = CreateDCW(driver.as_ptr(), name.as_ptr(), null(), dm as *const c_void);
                         if hdc != 0 {
