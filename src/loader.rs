@@ -25,6 +25,37 @@ pub const MAX_SIDE: u32 = 8192;
 /// Lato massimo delle miniature.
 pub const THUMB_SIDE: u32 = 128;
 
+/// Limiti di sicurezza in decodifica. Prima c'era `no_limits()`: un file con dimensioni
+/// dichiarate enormi (o una "bomba" PNG/JPEG/TIFF) poteva far allocare decine di GB e
+/// far terminare il programma, specie con piu' thread di caricamento in parallelo.
+/// I valori sono volutamente generosi per le foto vere: lato fino a 32768 px e
+/// 250 megapixel coprono i sensori da 200 MP dei telefoni e i 150 MP medio formato;
+/// 2 GiB di allocazione coprono 250 MP a 8 bit (1 GB) e 150 MP a 16 bit (1,2 GB).
+/// Oltre, quasi certamente non e' una foto ma un file corrotto o malevolo: meglio un
+/// messaggio d'errore che il programma chiuso dal sistema per esaurimento memoria.
+pub const MAX_IMAGE_SIDE: u32 = 32_768;
+pub const MAX_IMAGE_PIXELS: u64 = 250_000_000;
+pub const MAX_DECODE_ALLOC: u64 = 2 * 1024 * 1024 * 1024;
+
+/// Limiti da passare alla crate `image` (i lati sono "strict", max_alloc e' best-effort:
+/// per questo in `decode_reader` controlliamo anche dimensioni e byte totali a mano).
+fn image_limits() -> image::Limits {
+    image::Limits {
+        max_image_width: Some(MAX_IMAGE_SIDE),
+        max_image_height: Some(MAX_IMAGE_SIDE),
+        max_alloc: Some(MAX_DECODE_ALLOC),
+    }
+}
+
+/// Vero se le dimensioni rientrano nei limiti di sicurezza qui sopra.
+fn size_allowed(w: u32, h: u32) -> bool {
+    w <= MAX_IMAGE_SIDE && h <= MAX_IMAGE_SIDE && (w as u64) * (h as u64) <= MAX_IMAGE_PIXELS
+}
+
+fn too_big_error() -> String {
+    crate::i18n::t("Immagine troppo grande: supera i limiti di sicurezza (32768 px di lato, 250 megapixel).").to_string()
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
     Preview,
@@ -210,7 +241,7 @@ pub fn decode(path: &Path) -> Result<DynamicImage, String> {
         .map_err(|e| format!("{e}"))?
         .with_guessed_format()
         .map_err(|e| format!("{e}"))?;
-    reader.no_limits();
+    reader.limits(image_limits());
     decode_reader(reader)
 }
 
@@ -223,12 +254,20 @@ fn decode_raw(path: &Path) -> Result<DynamicImage, String> {
     let mut reader = image::ImageReader::new(std::io::Cursor::new(&data[s..e]))
         .with_guessed_format()
         .map_err(|e| format!("{e}"))?;
-    reader.no_limits();
+    reader.limits(image_limits());
     decode_reader(reader)
 }
 
-fn decode_reader<R: std::io::BufRead + std::io::Seek>(reader: image::ImageReader<R>) -> Result<DynamicImage, String> {
+fn decode_reader<R: std::io::BufRead + std::io::Seek>(mut reader: image::ImageReader<R>) -> Result<DynamicImage, String> {
+    // limiti anche per chi arriva qui senza averli impostati (es. PNG convertito da HEIC):
+    // max_alloc della crate image e' solo best-effort, quindi sotto controlliamo a mano
+    // dimensioni e byte totali PRIMA che from_decoder allochi il buffer dei pixel
+    reader.limits(image_limits());
     let mut decoder = reader.into_decoder().map_err(|e| format!("{e}"))?;
+    let (w, h) = decoder.dimensions();
+    if !size_allowed(w, h) || decoder.total_bytes() > MAX_DECODE_ALLOC {
+        return Err(too_big_error());
+    }
     let orientation = decoder.orientation().ok();
     let mut img = DynamicImage::from_decoder(decoder).map_err(|e| format!("{e}"))?;
     if let Some(o) = orientation {
@@ -278,6 +317,12 @@ fn decode_jxl(path: &Path) -> Result<DynamicImage, String> {
     let render = image.render_frame(0).map_err(|e| format!("{e}"))?;
     let fb = render.image_all_channels();
     let (w, h, ch) = (fb.width() as u32, fb.height() as u32, fb.channels());
+    if !size_allowed(w, h) {
+        return Err(too_big_error());
+    }
+    if !(1..=4).contains(&ch) {
+        return Err(crate::i18n::t("Immagine JPEG XL non valida").to_string());
+    }
     let buf = fb.buf();
     let to8 = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
     let mut out: Vec<u8> = Vec::with_capacity((w as usize) * (h as usize) * 4);
@@ -306,6 +351,9 @@ fn decode_heif(path: &Path) -> Result<DynamicImage, String> {
     let (w, h, buf) = crate::wic::decode(path).map_err(|e| {
         format!("{e}\n{}", crate::i18n::t("Per HEIC/AVIF installa da Microsoft Store \"Estensioni immagine HEIF\" o \"Estensioni immagine AVIF\"."))
     })?;
+    if !size_allowed(w, h) {
+        return Err(too_big_error());
+    }
     image::RgbaImage::from_raw(w, h, buf)
         .map(DynamicImage::ImageRgba8)
         .ok_or_else(|| crate::i18n::t("Immagine HEIC/AVIF non valida").to_string())

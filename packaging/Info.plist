@@ -13,5 +13,53 @@
     <key>CFBundleVersion</key><string>@VERSION@</string>
     <key>LSMinimumSystemVersion</key><string>11.0</string>
     <key>NSHighResolutionCapable</key><true/>
+    <!-- Registrazione nel Finder: senza CFBundleDocumentTypes l'app non compare in
+         "Apri con" e il doppio clic non la raggiunge. Ruolo Viewer e rank Alternate:
+         ci si offre come alternativa senza rubare l'associazione predefinita.
+         LSItemContentTypes per i tipi con UTI nota, CFBundleTypeExtensions come
+         ripiego per i formati senza UTI (RAW vari, QOI, DDS...) e macOS vecchi. -->
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>Immagine</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.jpeg</string>
+                <string>public.png</string>
+                <string>com.compuserve.gif</string>
+                <string>com.microsoft.bmp</string>
+                <string>com.microsoft.ico</string>
+                <string>public.tiff</string>
+                <string>org.webmproject.webp</string>
+                <string>com.truevision.tga-image</string>
+                <string>public.svg-image</string>
+                <string>public.heic</string>
+                <string>public.heif</string>
+                <string>public.avif</string>
+                <string>public.jpeg-xl</string>
+                <string>com.ilm.openexr-image</string>
+                <string>public.camera-raw-image</string>
+                <string>com.adobe.raw-image</string>
+            </array>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>jpg</string><string>jpeg</string><string>jpe</string><string>jfif</string>
+                <string>png</string><string>gif</string><string>bmp</string><string>dib</string>
+                <string>ico</string><string>tif</string><string>tiff</string><string>webp</string>
+                <string>tga</string><string>dds</string><string>hdr</string><string>exr</string>
+                <string>pnm</string><string>pbm</string><string>pgm</string><string>ppm</string>
+                <string>pam</string><string>qoi</string><string>ff</string><string>svg</string>
+                <string>heic</string><string>heif</string><string>hif</string><string>avif</string>
+                <string>jxl</string>
+                <string>cr2</string><string>cr3</string><string>crw</string><string>nef</string>
+                <string>nrw</string><string>arw</string><string>srf</string><string>sr2</string>
+                <string>dng</string><string>orf</string><string>rw2</string><string>raf</string>
+                <string>pef</string><string>srw</string><string>3fr</string><string>erf</string>
+                <string>kdc</string><string>mrw</string><string>rwl</string><string>iiq</string>
+            </array>
+        </dict>
+    </array>
 </dict>
 </plist>

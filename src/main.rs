@@ -7,6 +7,8 @@
 mod cups_print;
 mod i18n;
 mod loader;
+#[cfg(target_os = "macos")]
+mod mac_open; // immagini aperte dal Finder (Apple Event), vedi il modulo
 mod pdf;
 mod print;
 #[cfg(windows)]
@@ -377,7 +379,12 @@ fn main() -> eframe::Result<()> {
             return Ok(());
         }
     }
+    // su macOS il Finder manda i file con un Apple Event (vedi `mac_open`), non da riga di
+    // comando: il gestore va installato prima di run_native, o l'evento di avvio va perso
+    #[cfg(target_os = "macos")]
+    mac_open::install();
     let options = eframe::NativeOptions {
+        centered: true, // la finestra nasce al centro dello schermo (su Wayland decide il compositor)
         viewport: egui::ViewportBuilder::default()
             .with_title(APP_NAME)
             .with_app_id(APP_ID)
@@ -497,6 +504,14 @@ impl App {
         }
         for p in args {
             app.open_any(p);
+        }
+        // immagini con cui il Finder ha lanciato il programma (doppio clic, "Apri con")
+        #[cfg(target_os = "macos")]
+        {
+            mac_open::attach(cc.egui_ctx.clone());
+            for p in mac_open::take() {
+                app.open_any(p);
+            }
         }
         // stampa dal menu destro: le foto scelte sono già schede, si apre subito la finestra di stampa
         if print_mode && !app.tabs.is_empty() {
@@ -962,7 +977,7 @@ impl App {
         let jpg = dest
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("jpg") || e.eq_ignore_ascii_case("jpeg"));
-        let result = print::load_for_print(&path, rot, Some(crop), u32::MAX).and_then(|img| {
+        let result = print::load_for_print(&path, rot, Some(crop), loader::MAX_IMAGE_SIDE).and_then(|img| {
             if jpg {
                 img.to_rgb8().save(&dest)
             } else {
@@ -2673,6 +2688,11 @@ fn print_contents_ui(
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // immagini aperte dal Finder mentre il programma era gia' avviato
+        #[cfg(target_os = "macos")]
+        for p in mac_open::take() {
+            self.open_any(p);
+        }
         // esito del controllo aggiornamenti, quando arriva dal thread di rete
         let got = self.update_rx.as_ref().and_then(|rx| rx.try_recv().ok());
         if let Some(res) = got {

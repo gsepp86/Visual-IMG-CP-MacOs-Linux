@@ -1,6 +1,6 @@
 [package]
 name = "visualizzatore-immagini-cp"
-version = "3.7.0"
+version = "3.7.1"
 edition = "2021"
 authors = ["Peppe CP"]
 description = "Visualizzatore Immagini CP - lettore immagini opensource creato da Peppe CP in collaborazione con IA"
@@ -28,6 +28,11 @@ jxl-oxide = { version = "0.12", default-features = false, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.31", default-features = false, features = ["x11", "wayland"] }
+
+# macOS: ricevere le immagini aperte dal Finder (Apple Event kAEOpenDocuments, vedi mac_open)
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSNotification", "NSObject", "NSString", "NSURL"] }
 
 # HEIC / AVIF tramite i codec di Windows (WIC)
 [target.'cfg(windows)'.dependencies]
