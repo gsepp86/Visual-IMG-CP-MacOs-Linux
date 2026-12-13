@@ -40,11 +40,12 @@ pub const MAX_DECODE_ALLOC: u64 = 2 * 1024 * 1024 * 1024;
 /// Limiti da passare alla crate `image` (i lati sono "strict", max_alloc e' best-effort:
 /// per questo in `decode_reader` controlliamo anche dimensioni e byte totali a mano).
 fn image_limits() -> image::Limits {
-    image::Limits {
-        max_image_width: Some(MAX_IMAGE_SIDE),
-        max_image_height: Some(MAX_IMAGE_SIDE),
-        max_alloc: Some(MAX_DECODE_ALLOC),
-    }
+    // Limits e' non-exhaustive: si parte dal default e si impostano i campi
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(MAX_IMAGE_SIDE);
+    limits.max_image_height = Some(MAX_IMAGE_SIDE);
+    limits.max_alloc = Some(MAX_DECODE_ALLOC);
+    limits
 }
 
 /// Vero se le dimensioni rientrano nei limiti di sicurezza qui sopra.
