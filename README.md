@@ -1,5 +1,9 @@
 # Visualizzatore Immagini CP — macOS e Linux
 
+## Anteprima
+
+![Interfaccia del Visualizzatore Immagini CP](docs/screenshots/interfaccia.png)
+
 Lettore di immagini open source di Peppe CP. Questo porting riprende l’interfaccia della [versione Windows 3.5.0](https://github.com/gsepp86/VISUAL-IMMAGINI-CP/releases/tag/v3.5.0), che rimane disponibile nel suo repository originale.
 
 [Scarica l’ultima versione](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux/releases/latest).
