@@ -1,12 +1,12 @@
 ; Installer di Visualizzatore Immagini CP (NSIS 3.x, Unicode)
-; Compilazione:  makensis /DAPP_VERSION=3.8.0 installer\setup.nsi   (dalla cartella del progetto, dopo "cargo build --release")
+; Compilazione:  makensis /DAPP_VERSION=3.8.1 installer\setup.nsi   (dalla cartella del progetto, dopo "cargo build --release")
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !insertmacro GetSize
 
 !ifndef APP_VERSION
-  !define APP_VERSION "3.8.0"
+  !define APP_VERSION "3.8.1"
 !endif
 !define APP_NAME "Visualizzatore Immagini CP"
 !define APP_EXE "visualizzatore-immagini-cp.exe"

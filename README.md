@@ -8,6 +8,10 @@ Lettore di immagini open source di Peppe CP. Questo porting riprende l’interfa
 
 [Scarica l’ultima versione](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux/releases/latest).
 
+## Novità della 3.8.1
+
+- **Tastiera nelle finestre**: **Invio** conferma l'azione principale (per esempio Stampa), **Esc** annulla o chiude, **Tab** e **Maiusc+Tab** si spostano tra campi e pulsanti. Invio non scarta mai i ritagli da solo; Impostazioni, Info e Ritagli sono ora finestre modali con pulsante Chiudi.
+
 ## Installazione
 
 - **Windows 10/11:** esegui il `…-Setup.exe` (oppure il `…-portable.exe`, che non richiede installazione).

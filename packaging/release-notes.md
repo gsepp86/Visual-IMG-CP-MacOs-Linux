@@ -1,4 +1,8 @@
-## Novità
+## Novità della 3.8.1
+
+- **Tastiera nelle finestre**: **Invio** conferma l'azione principale (per esempio Stampa), **Esc** annulla o chiude, **Tab** e **Maiusc+Tab** si spostano tra campi e pulsanti. Invio non scarta mai i ritagli da solo; Impostazioni, Info e Ritagli sono ora finestre modali con pulsante Chiudi.
+
+## Novità della 3.8.0
 
 - Stampa: nuova modalità **Riempi foglio (taglia l'eccesso)**, come il visualizzatore immagini di Windows: l'immagine copre tutto il foglio fino ai margini della stampante e la parte in eccesso viene tagliata.
 - Stampa: con il formato **Personalizzato** e con il **posizionamento manuale** l'immagine può ora ingrandirsi anche oltre il foglio; trascinando nell'anteprima si sceglie quale parte stampare e la parte fuori dal foglio viene tagliata.
