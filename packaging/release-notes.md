@@ -1,6 +1,8 @@
 ## Novità
 
-- Finestra di stampa: **fronte retro**, con rilegatura sul lato lungo (verticale) o sul lato corto (orizzontale). La stampante deve supportarlo; il PDF salvato resta a un lato solo.
+- Stampa: nuova modalità **Riempi foglio (taglia l'eccesso)**, come il visualizzatore immagini di Windows: l'immagine copre tutto il foglio fino ai margini della stampante e la parte in eccesso viene tagliata.
+- Stampa: con il formato **Personalizzato** e con il **posizionamento manuale** l'immagine può ora ingrandirsi anche oltre il foglio; trascinando nell'anteprima si sceglie quale parte stampare e la parte fuori dal foglio viene tagliata.
+- Menu File: **Copia immagine** (Ctrl+C) copia l'immagine vera negli appunti e **Condividi** apre la condivisione di sistema su Windows e macOS; su Linux copia il file negli appunti, pronto da incollare dove si vuole condividerlo.
 
 Primo porting desktop di Visualizzatore Immagini CP per macOS e Linux, basato sulla versione Windows 3.5.0.
 
