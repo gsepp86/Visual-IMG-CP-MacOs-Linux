@@ -45,3 +45,4 @@ Il binario è in `target/release/visualizzatore-immagini-cp`. GitHub Actions com
 ## Novità 3.8.2
 
 - Finestra di stampa più compatta: colori/margini, dimensione foto, regolazione foto e posizionamento manuale stanno in «Avanzate» a tendina, chiusa di default; niente spazio vuoto sotto.
+
