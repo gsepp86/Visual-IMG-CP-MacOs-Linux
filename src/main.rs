@@ -2554,10 +2554,12 @@ fn print_contents_ui(
 
                 ui.add_space(8.0);
 
-                // colonna 2: colori, margini, formato foto, regolazioni
+                // colonna 2: impostazioni particolari, chiuse in «Avanzate»
                 ui.vertical(|ui| {
                     ui.set_max_width(col2_w);
                     ui.spacing_mut().item_spacing.y = 3.0;
+                    egui::CollapsingHeader::new(egui::RichText::new(i18n::t("Avanzate")).strong())
+                        .id_salt("print_advanced").default_open(false).show(ui, |ui| {
 
                     ui.label(egui::RichText::new(i18n::t("Colori di stampa")).strong());
                     ui.horizontal_wrapped(|ui| {
@@ -2653,6 +2655,11 @@ fn print_contents_ui(
                             p.temperature = 0.0;
                             p.invert = false;
                         }
+                    });
+                    ui.add_enabled_ui(!p.poster && p.per_page == 1 && p.repeat <= 1, |ui| {
+                        ui.checkbox(&mut p.manual_place, i18n::t("Posizionamento manuale"))
+                            .on_hover_text(i18n::t("Centra/adatta ai margini"));
+                    });
                     });
                 });
             });
@@ -2771,10 +2778,6 @@ fn print_contents_ui(
             ui.label(egui::RichText::new(testo).color(col::text_dim()).size(13.0));
 
             let manual_available = !p.poster && p.per_page == 1 && p.repeat <= 1;
-            ui.add_enabled_ui(manual_available, |ui| {
-                ui.checkbox(&mut p.manual_place, i18n::t("Posizionamento manuale"))
-                    .on_hover_text(i18n::t("Centra/adatta ai margini"));
-            });
             if !manual_available {
                 ui.label(
                     egui::RichText::new(i18n::t("Sposta e zoom: disponibile con 1 foto per pagina"))
@@ -3016,9 +3019,9 @@ fn shrink(ci: &egui::ColorImage, max: usize) -> egui::ColorImage {
 const PRINT_W: f32 = 918.0;
 /// (comprende i comandi di regolazione dei colori e dell'inversione sotto chiaro/scuro,
 /// e la riga di stato delle stampanti)
-const PRINT_H: f32 = 688.0;
+const PRINT_H: f32 = 560.0;
 const PRINT_MIN_W: f32 = 912.0;
-const PRINT_MIN_H: f32 = 686.0;
+const PRINT_MIN_H: f32 = 540.0;
 /// larghezza minima complessiva delle due colonne delle impostazioni
 const PRINT_COLS_MIN_W: f32 = 520.0;
 /// spazio riservato fra le due colonne, l'anteprima e i bordi della finestra

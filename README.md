@@ -8,7 +8,7 @@ Lettore di immagini open source di Peppe CP. Questo porting riprende l’interfa
 
 [Scarica l’ultima versione](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux/releases/latest).
 
-## Novità della 3.8.1
+## Novità della 3.8.2
 
 - **Tastiera nelle finestre**: **Invio** conferma l'azione principale (per esempio Stampa), **Esc** annulla o chiude, **Tab** e **Maiusc+Tab** si spostano tra campi e pulsanti. Invio non scarta mai i ritagli da solo; Impostazioni, Info e Ritagli sono ora finestre modali con pulsante Chiudi.
 
@@ -40,3 +40,8 @@ cargo build --release
 Il binario è in `target/release/visualizzatore-immagini-cp`. GitHub Actions compila e testa su macOS Intel e Apple Silicon, su Ubuntu x86_64 e ARM64 e su Windows x64. Dopo il successo di tutte le build, aggiorna la release della versione in `Cargo.toml` su GitHub Releases con archivi, installer e `SHA256SUMS.txt`. Per l’installer Windows serve NSIS, come in `installer/setup.nsi`.
 
 [Licenza MIT](LICENSE).
+
+
+## Novità 3.8.2
+
+- Finestra di stampa più compatta: colori/margini, dimensione foto, regolazione foto e posizionamento manuale stanno in «Avanzate» a tendina, chiusa di default; niente spazio vuoto sotto.
