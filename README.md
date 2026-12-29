@@ -1,5 +1,7 @@
 # Visualizzatore Immagini CP — macOS e Linux
 
+🇬🇧 [English version](README.en.md)
+
 ## Anteprima
 
 ![Interfaccia del Visualizzatore Immagini CP](docs/screenshots/interfaccia.png)
@@ -7,6 +9,11 @@
 Lettore di immagini open source di Peppe CP. Questo porting riprende l’interfaccia della [versione Windows 3.5.0](https://github.com/gsepp86/VISUAL-IMMAGINI-CP/releases/tag/v3.5.0), che rimane disponibile nel suo repository originale.
 
 [Scarica l’ultima versione](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux/releases/latest).
+
+
+Se vuoi sostenere il mio lavoro, premi il pulsante qui sotto per donare una somma a tua scelta. Ti ringrazio se lo farai! 😉
+
+<a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>
 
 ## Novità della 3.8.2
 
@@ -47,6 +54,3 @@ Il binario è in `target/release/visualizzatore-immagini-cp`. GitHub Actions com
 - Finestra di stampa più compatta: colori/margini, dimensione foto, regolazione foto e posizionamento manuale stanno in «Avanzate» a tendina, chiusa di default; niente spazio vuoto sotto.
 
 
-Se vuoi sostenere il mio lavoro, premi il pulsante qui sotto per donare una somma a tua scelta. Ti ringrazio se lo farai! 😉
-
-<a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>

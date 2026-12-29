@@ -1,0 +1,29 @@
+# Visualizzatore Immagini CP (macOS and Linux)
+
+🇮🇹 [Versione italiana](README.md)
+
+Simple, fast image viewer for macOS and Linux with an optimized print interface.
+
+🌐 **Language:** the program interface is available in **English** and Italian.
+
+![Screenshot](docs/screenshots/interfaccia.png)
+
+## Features
+
+- Fast viewing with an advanced print window (fill page, custom scale)
+- Print and save to PDF
+- Italian or English interface
+
+## Download
+
+Download the latest version from the [Releases](https://github.com/gsepp86/Visual-IMG-CP-MacOs-Linux/releases) page of this repository, if available. For build instructions, see the [Italian README](README.md).
+
+## Support the project
+
+If you would like to support my work, press the button below to donate an amount of your choice. Thank you if you do! 😉
+
+<a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>
+
+## License
+
+MIT © Peppe CP. Created by Peppe CP with the help of AI.
